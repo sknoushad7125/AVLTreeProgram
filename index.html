@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AVL Tree Program</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Consolas, monospace;
+            padding: 20px;
+        }
+        h2 {
+            color: #00ffcc;
+        }
+        pre {
+            background-color: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+            border: 1px solid #333;
+        }
+        code {
+            color: #00ffcc;
+        }
+    </style>
+</head>
+<body>
+
+<h2>AVL Tree Java Program</h2>
+
+<pre><code>
+import java.io.*;
+
+class Node{
+    int k,h; Node l,r;
+    Node(int x){ k=x; h=1; }
+}
+
+public class AVLTreeProgram {
+
+    static int h(Node n){ return n==null?0:n.h; }
+
+    static Node rotR(Node y){
+        Node x=y.l; y.l=x.r; x.r=y;
+        y.h=1+Math.max(h(y.l),h(y.r));
+        x.h=1+Math.max(h(x.l),h(x.r));
+        return x;
+    }
+
+    static Node rotL(Node x){
+        Node y=x.r; x.r=y.l; y.l=x;
+        x.h=1+Math.max(h(x.l),h(x.r));
+        y.h=1+Math.max(h(y.l),h(y.r));
+        return y;
+    }
+
+    static int bal(Node n){ return n==null?0:h(n.l)-h(n.r); }
+
+    static Node ins(Node n,int k){
+        if(n==null) return new Node(k);
+        if(k&lt;n.k) n.l=ins(n.l,k);
+        else if(k&gt;n.k) n.r=ins(n.r,k);
+
+        n.h=1+Math.max(h(n.l),h(n.r));
+        int b=bal(n);
+
+        if(b&gt;1 && k&lt;n.l.k) return rotR(n);
+        if(b&lt;-1 && k&gt;n.r.k) return rotL(n);
+        if(b&gt;1){ n.l=rotL(n.l); return rotR(n); }
+        if(b&lt;-1){ n.r=rotR(n.r); return rotL(n); }
+
+        return n;
+    }
+
+    static Node min(Node n){
+        while(n.l!=null) n=n.l;
+        return n;
+    }
+
+    static Node del(Node n,int k){
+        if(n==null) return n;
+
+        if(k&lt;n.k) n.l=del(n.l,k);
+        else if(k&gt;n.k) n.r=del(n.r,k);
+        else{
+            if(n.l==null || n.r==null)
+                n=(n.l!=null)?n.l:n.r;
+            else{
+                Node t=min(n.r);
+                n.k=t.k;
+                n.r=del(n.r,t.k);
+            }
+        }
+
+        if(n==null) return n;
+
+        n.h=1+Math.max(h(n.l),h(n.r));
+        int b=bal(n);
+
+        if(b&gt;1 && bal(n.l)&gt;=0) return rotR(n);
+        if(b&gt;1){ n.l=rotL(n.l); return rotR(n); }
+        if(b&lt;-1 && bal(n.r)&lt;=0) return rotL(n);
+        if(b&lt;-1){ n.r=rotR(n.r); return rotL(n); }
+
+        return n;
+    }
+
+    static void in(Node n, BufferedWriter w) throws Exception{
+        if(n!=null){
+            in(n.l,w);
+            w.write(n.k+" ");
+            in(n.r,w);
+        }
+    }
+
+    public static void main(String[] args) throws Exception{
+
+        BufferedReader br=new BufferedReader(new FileReader("input.txt"));
+        String[] s=br.readLine().split(" ");
+        br.close();
+
+        Node root=null;
+        for(String x:s) root=ins(root,Integer.parseInt(x));
+
+        root=ins(root,25);
+        root=del(root,10);
+
+        BufferedWriter bw=new BufferedWriter(new FileWriter("output.txt"));
+        in(root,bw);
+        bw.close();
+
+        System.out.println("Done. Check output.txt");
+    }
+}
+</code></pre>
+
+</body>
+</html>
